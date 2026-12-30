@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");const path=require("node:path");const vm=require("node:vm");
+const html=fs.readFileSync(path.join(__dirname,"../tools/trip-budget.html"),"utf8");
+const script=html.split("<script>")[1].split("</script>")[0];
+new vm.Script(script);
+const core=script.slice(0,script.indexOf("const fmt="));
+const {calc,parse}=vm.runInNewContext(core+"\n({calc,parse})");
+const p={flight:250000,hotel:120000,food:40000,local:90000,activity:50000,extra:30000};
+assert.equal(calc({people:2,nights:3,days:4},p),1400000);
+assert.equal(calc({people:1,nights:0,days:1},{flight:0,hotel:0,food:0,local:0,activity:0,extra:0}),0);
+assert.equal(calc({people:0,nights:3,days:4},p),null);
+assert.equal(calc({people:2,nights:3,days:4},{...p,food:null}),null);
+assert.equal(calc({people:2,nights:3,days:4},{...p,flight:-1}),null);
+assert.equal(calc({people:2,nights:3,days:4},{...p,flight:Number.MAX_SAFE_INTEGER}),null);
+assert.equal(parse(""),null);assert.equal(parse("0"),0);
+assert.equal(parse("2.5"),null);assert.equal(parse("-3"),null);
+console.log("10 calculation assertions passed");
